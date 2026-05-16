@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>路线财务系统 - GitHub 版</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        /* 这里沿用我上一次给你的 CSS 样式，保持界面美观 */
+        body { font-family: sans-serif; padding: 20px; background: #f4f7f6; }
+        .form-box { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        input { margin: 5px; padding: 8px; border: 1px solid #ddd; }
+        .btn { background: #4A90E2; color: white; border: none; padding: 10px 20px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div id="auth">
+        <h3>🔒 访问密码</h3>
+        <input type="password" id="pass" placeholder="输入密码">
+        <button class="btn" onclick="checkPass()">登录</button>
+    </div>
+
+    <div id="main" style="display:none;">
+        <div class="form-box">
+            <h2>新增路线记录</h2>
+            <input type="text" id="company" placeholder="公司名称">
+            <input type="date" id="date">
+            <input type="text" id="route" placeholder="路线">
+            <input type="number" id="people" placeholder="人数">
+            <button class="btn" onclick="uploadData()">提交到云端</button>
+        </div>
+        <div id="dataList">数据加载中...</div>
+    </div>
+
+    <script>
+        // 替换成你自己的 Supabase 配置
+        const SUPABASE_URL = '你的URL';
+        const SUPABASE_KEY = '你的Key';
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        function checkPass() {
+            if(document.getElementById('pass').value === '123') {
+                document.getElementById('auth').style.display = 'none';
+                document.getElementById('main').style.display = 'block';
+                fetchData();
+            }
+        }
+
+        async function uploadData() {
+            const row = {
+                company: document.getElementById('company').value,
+                date: document.getElementById('date').value,
+                route: document.getElementById('route').value,
+                people: document.getElementById('people').value
+            };
+            const { error } = await _supabase.from('routes').insert([row]);
+            if (error) alert('提交失败'); else { alert('提交成功'); fetchData(); }
+        }
+
+        async function fetchData() {
+            const { data, error } = await _supabase.from('routes').select('*');
+            if (data) {
+                document.getElementById('dataList').innerHTML = JSON.stringify(data);
+            }
+        }
+    </script>
+</body>
+</html>
